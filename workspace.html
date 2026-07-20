@@ -3,49 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Рабочее пространство — Личный блокнот</title>
+  <title>Рабочее пространство — Блокнотик</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <div class="galaxy" aria-hidden="true"></div>
-  <div class="nebula nebula--one" aria-hidden="true"></div>
-  <div class="nebula nebula--two" aria-hidden="true"></div>
-  <div class="nebula nebula--three" aria-hidden="true"></div>
-
+<body class="page-workspace">
   <div class="workspace">
-    <header class="workspace-header glass">
+    <header class="workspace-header soft-card">
       <div class="header-left">
-        <div class="brand">
-          <div class="logo" aria-hidden="true">
-            <img src="img/logo-bulb.svg" alt="Блокнотик" width="36" height="36" />
-          </div>
-          <div class="user-meta">
-            <strong id="userName">Пользователь</strong>
-            <span id="userEmail"></span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-notes" id="myNotesBtn" aria-expanded="false">
-          Мои записи
-          <span class="notes-count" id="notesCount">0</span>
-        </button>
+        <a class="brand brand--compact" href="index.html" title="На главную">
+          <img class="brand-lamp" src="img/lamp.png" alt="" width="36" height="36" />
+          <span class="brand-name">Блокнотик</span>
+        </a>
         <button type="button" class="help-btn" id="helpBtn" title="Как пользоваться" aria-label="Справка">?</button>
       </div>
-      <button type="button" class="btn" id="logoutBtn">Выйти</button>
+      <button type="button" class="btn btn-pill" id="logoutBtn">Выйти</button>
     </header>
 
     <div class="workspace-body">
-      <aside class="notes-panel glass" id="notesPanel" hidden>
-        <div class="notes-panel-head">
-          <h2>Мои записи</h2>
-          <button type="button" class="icon-btn" id="closeNotesBtn" title="Закрыть" aria-label="Закрыть">×</button>
-        </div>
-        <button type="button" class="btn btn-ghost btn-block" id="newNoteBtn">+ Новая запись</button>
-        <ul class="notes-list" id="notesList"></ul>
-      </aside>
+      <nav class="sidenav" id="sideNav" aria-label="Разделы блокнота">
+        <button type="button" class="nav-btn is-active" data-section="home" title="Дом" aria-label="Дом">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3.2 3.5 10.4V21h6.2v-6.1h4.6V21h6.2V10.4L12 3.2z"/></svg>
+          </span>
+          <span class="nav-label">Дом</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="new" title="Новый блокнот" aria-label="Новый блокнот">
+          <span class="nav-icon nav-icon--plus" aria-hidden="true">+</span>
+          <span class="nav-label">Новый</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn--accent" data-section="loved" title="Любимое" aria-label="Любимое">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 6 4 4 6.5 4c1.74 0 3.41 1.01 4.22 2.53C11.09 5.01 12.76 4 14.5 4 17 4 19 6 19 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </span>
+          <span class="nav-label">Любимое</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn--accent" data-section="tasks" title="Задачи" aria-label="Задачи">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+          </span>
+          <span class="nav-label">Задачи</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="archive" title="Архив" aria-label="Архив">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h18v4H3V3zm2 6h14v12H5V9zm4 2v2h6v-2H9z"/></svg>
+          </span>
+          <span class="nav-label">Архив</span>
+        </button>
+        <button type="button" class="nav-btn" data-section="trash" title="Корзина" aria-label="Корзина">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 7h16v2H4V7z"/></svg>
+          </span>
+          <span class="nav-label">Корзина</span>
+        </button>
+      </nav>
 
       <main class="workspace-main">
         <div class="a4-wrap">
-          <div class="a4-sheet glass-sheet">
+          <div class="a4-sheet soft-sheet">
             <div class="a4-toolbar">
               <div class="format-group" role="toolbar" aria-label="Форматирование текста">
                 <button type="button" class="fmt-btn" id="btnBold" title="Жирный (Ctrl+B)">Ж</button>
@@ -61,13 +75,17 @@
                 <button type="button" class="fmt-btn" id="btnRedo" title="Повторить (Ctrl+Y)">↷</button>
               </div>
 
-              <div class="size-group">
-                <button type="button" class="fmt-btn" id="btnSizeDown" title="Меньше">A−</button>
-                <span class="size-label" id="sizeLabel">16</span>
-                <button type="button" class="fmt-btn" id="btnSizeUp" title="Больше">A+</button>
+              <div class="sheet-tools">
+                <button type="button" class="fmt-btn" id="btnFavorite" title="В любимое" aria-pressed="false">♥</button>
+                <button type="button" class="fmt-btn" id="btnTask" title="Как задачу" aria-pressed="false">✓</button>
+                <button type="button" class="fmt-btn" id="btnArchiveNote" title="В архив">⧉</button>
+                <div class="size-group">
+                  <button type="button" class="fmt-btn" id="btnSizeDown" title="Меньше">A−</button>
+                  <span class="size-label" id="sizeLabel">16</span>
+                  <button type="button" class="fmt-btn" id="btnSizeUp" title="Больше">A+</button>
+                </div>
+                <button type="button" class="btn btn-clear" id="clearNote">Очистить</button>
               </div>
-
-              <button type="button" class="btn btn-clear" id="clearNote">Очистить</button>
             </div>
 
             <div class="a4-title-wrap">
@@ -81,13 +99,13 @@
             </div>
 
             <div class="a4-body">
+              <div class="a4-editor-placeholder" id="editorPlaceholder">Начните писать здесь...</div>
               <div
                 id="noteEditor"
                 class="a4-editor"
                 contenteditable="true"
                 role="textbox"
                 aria-multiline="true"
-                data-placeholder="Начните писать здесь..."
                 spellcheck="true"
               ></div>
             </div>
@@ -96,26 +114,33 @@
               <button type="button" class="btn btn-primary btn-save" id="saveNoteBtn">Сохранить запись</button>
             </div>
           </div>
+
+          <aside class="notes-panel soft-card" id="notesPanel">
+            <div class="notes-panel-head">
+              <h2 id="notesPanelTitle">Мои записи</h2>
+              <span class="notes-count" id="notesCount">0</span>
+              <button type="button" class="btn btn-ghost notes-new-btn" id="newNoteBtn">+ Новая запись</button>
+            </div>
+            <ul class="notes-list" id="notesList"></ul>
+          </aside>
         </div>
       </main>
     </div>
   </div>
 
   <div class="modal-overlay" id="helpModal" hidden>
-    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card soft-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <div class="modal-head">
         <h2 id="helpTitle">Как пользоваться блокнотом</h2>
         <button type="button" class="icon-btn" id="closeHelpBtn" title="Закрыть" aria-label="Закрыть">×</button>
       </div>
       <div class="modal-body">
         <ul class="help-list">
-          <li><strong>Заголовок:</strong> сверху листа введите название записи.</li>
+          <li><strong>Левая панель:</strong> Дом, Новый, Любимое, Задачи, Архив, Корзина.</li>
+          <li><strong>♥ / ✓ / ⧉:</strong> любимое, задача, архив для текущей записи.</li>
           <li><strong>Ж / К / П / З:</strong> жирный, курсив, подчёркивание, зачёркивание.</li>
-          <li><strong>• / 1):</strong> списки; Enter — следующий пункт; ещё раз кнопку — выключить режим.</li>
-          <li><strong>≡ / ↶ / ↷:</strong> по центру, отменить, повторить.</li>
-          <li><strong>A− / A+:</strong> размер шрифта.</li>
-          <li><strong>Лист:</strong> растёт вниз только по реальному Enter, без лишних пустых строк.</li>
-          <li><strong>Сохранить / Мои записи:</strong> сохранение и список заметок.</li>
+          <li><strong>• / 1):</strong> списки; Enter — следующий пункт.</li>
+          <li><strong>Сохранить:</strong> запись появляется в поле «Мои записи» под листом.</li>
         </ul>
       </div>
       <div class="modal-foot">

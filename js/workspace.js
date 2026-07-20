@@ -8,30 +8,53 @@
   const MAX_SIZE = 32;
   const DEFAULT_SIZE = 16;
 
-  const userName = document.getElementById('userName');
-  const userEmail = document.getElementById('userEmail');
   const editor = document.getElementById('noteEditor');
+  const editorPlaceholder = document.getElementById('editorPlaceholder');
   const titleInput = document.getElementById('noteTitle');
   const sizeLabel = document.getElementById('sizeLabel');
-  const notesPanel = document.getElementById('notesPanel');
   const notesList = document.getElementById('notesList');
   const notesCount = document.getElementById('notesCount');
-  const myNotesBtn = document.getElementById('myNotesBtn');
+  const notesPanelTitle = document.getElementById('notesPanelTitle');
   const toast = document.getElementById('toast');
   const helpModal = document.getElementById('helpModal');
   const helpBtn = document.getElementById('helpBtn');
+  const btnFavorite = document.getElementById('btnFavorite');
+  const btnTask = document.getElementById('btnTask');
+  const btnArchiveNote = document.getElementById('btnArchiveNote');
+
+  const SECTION_TITLES = {
+    home: 'Мои записи',
+    loved: 'Любимое',
+    tasks: 'Задачи',
+    archive: 'Архив',
+    trash: 'Корзина',
+  };
 
   let fontSize = DEFAULT_SIZE;
   let currentId = null;
   let savedRange = null;
-
-  userName.textContent = session.name;
-  userEmail.textContent = session.email;
+  let currentSection = 'home';
+  let draftFlags = { favorite: false, isTask: false, archived: false, trashed: false };
 
   /* ---------- Storage ---------- */
+  function normalizeNote(note) {
+    return {
+      id: note.id,
+      title: note.title || '',
+      html: note.html || '',
+      fontSize: note.fontSize || DEFAULT_SIZE,
+      updatedAt: note.updatedAt || Date.now(),
+      createdAt: note.createdAt || note.updatedAt || Date.now(),
+      favorite: !!note.favorite,
+      isTask: !!note.isTask,
+      archived: !!note.archived,
+      trashed: !!note.trashed,
+    };
+  }
+
   function loadNotes() {
     try {
-      return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+      return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]').map(normalizeNote);
     } catch {
       return [];
     }
@@ -39,6 +62,40 @@
 
   function saveNotes(notes) {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+
+  function getCurrentFlags() {
+    if (!currentId) return draftFlags;
+    const note = loadNotes().find(function (n) {
+      return n.id === currentId;
+    });
+    return note
+      ? {
+          favorite: !!note.favorite,
+          isTask: !!note.isTask,
+          archived: !!note.archived,
+          trashed: !!note.trashed,
+        }
+      : draftFlags;
+  }
+
+  function syncFlagButtons() {
+    const flags = getCurrentFlags();
+    btnFavorite.classList.toggle('is-active', flags.favorite);
+    btnFavorite.classList.toggle('is-fav', flags.favorite);
+    btnFavorite.setAttribute('aria-pressed', flags.favorite ? 'true' : 'false');
+    btnTask.classList.toggle('is-active', flags.isTask);
+    btnTask.setAttribute('aria-pressed', flags.isTask ? 'true' : 'false');
+  }
+
+  function filterBySection(notes, section) {
+    return notes.filter(function (n) {
+      if (section === 'trash') return n.trashed;
+      if (section === 'archive') return n.archived && !n.trashed;
+      if (section === 'loved') return n.favorite && !n.trashed && !n.archived;
+      if (section === 'tasks') return n.isTask && !n.trashed && !n.archived;
+      return !n.trashed && !n.archived;
+    });
   }
 
   function saveDraft() {
@@ -49,6 +106,8 @@
         title: titleInput.value,
         html: editor.innerHTML,
         fontSize: fontSize,
+        flags: getCurrentFlags(),
+        section: currentSection,
       })
     );
   }
@@ -83,19 +142,29 @@
     autoGrowEditor();
   }
 
-  function countEditorLines() {
-    const blocks = Array.prototype.slice.call(
-      editor.querySelectorAll(':scope > div, :scope > p')
-    );
-    if (blocks.length > 0) return Math.max(1, blocks.length);
-
-    let text = editor.innerText.replace(/\r/g, '');
-    text = text.replace(/^\n+|\n+$/g, '');
-    if (!text) return 1;
-    return text.split('\n').length;
+  function isEditorVisuallyEmpty() {
+    const text = String(editor.innerText || '')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\n/g, '')
+      .trim();
+    return !text;
   }
 
-  /** Убирает подряд идущие пустые строки в конце (лишние Enter). */
+  function syncEditorPlaceholder() {
+    if (!editorPlaceholder) return;
+    editorPlaceholder.hidden = !isEditorVisuallyEmpty();
+  }
+
+  function countEditorLines() {
+    const text = String(editor.innerText || '').replace(/\r/g, '');
+    if (!text) return 1;
+    const endsWithNl = /\n$/.test(text);
+    const trimmed = text.replace(/^\n+/, '').replace(/\n+$/, '');
+    if (!trimmed) return 1;
+    return trimmed.split('\n').length + (endsWithNl ? 1 : 0);
+  }
+
+  /** Убирает только лишние пустые строки в конце (две и больше подряд). */
   function pruneTrailingEmptyBlocks() {
     const blocks = Array.prototype.slice.call(editor.children);
     while (blocks.length > 1) {
@@ -116,23 +185,57 @@
   }
 
   function autoGrowEditor() {
-    pruneTrailingEmptyBlocks();
-    const styles = window.getComputedStyle(editor);
-    let lineHeight = parseFloat(styles.lineHeight);
-    if (!lineHeight || Number.isNaN(lineHeight)) {
-      lineHeight = fontSize * 1.7;
+    // Высота по содержимому — без фиксированного clip, чтобы Enter не «съедал» текст
+    editor.style.height = 'auto';
+    editor.style.minHeight = fontSize * 1.7 * 3 + 'px';
+    syncEditorPlaceholder();
+  }
+
+  function insertEditorNewLine() {
+    editor.focus();
+    let inserted = false;
+    try {
+      inserted = document.execCommand('insertParagraph', false);
+    } catch (err) {
+      inserted = false;
     }
-    const lines = Math.max(1, countEditorLines());
-    editor.style.height = lines * lineHeight + 'px';
-    editor.dataset.lines = String(lines);
+    if (!inserted) {
+      try {
+        document.execCommand('insertHTML', false, '<div><br></div>');
+      } catch (err2) {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const div = document.createElement('div');
+          div.appendChild(document.createElement('br'));
+          range.insertNode(div);
+          range.setStart(div, 0);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+    }
+    syncEditorPlaceholder();
+    saveDraft();
   }
 
   function clearEditor(keepId) {
     titleInput.value = '';
     editor.innerHTML = '';
-    if (!keepId) currentId = null;
+    if (!keepId) {
+      currentId = null;
+      draftFlags = {
+        favorite: false,
+        isTask: currentSection === 'tasks',
+        archived: false,
+        trashed: false,
+      };
+    }
     finishListMode();
     setFontSize(DEFAULT_SIZE);
+    syncFlagButtons();
     saveDraft();
     autoGrowEditor();
   }
@@ -141,27 +244,74 @@
     currentId = note.id;
     titleInput.value = note.title || '';
     editor.innerHTML = note.html || '';
+    draftFlags = {
+      favorite: !!note.favorite,
+      isTask: !!note.isTask,
+      archived: !!note.archived,
+      trashed: !!note.trashed,
+    };
     finishListMode();
     setFontSize(note.fontSize || DEFAULT_SIZE);
+    syncFlagButtons();
     saveDraft();
     renderNotesList();
     autoGrowEditor();
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      closeNotesPanel();
+  }
+
+  function patchNote(id, patch) {
+    const notes = loadNotes();
+    const idx = notes.findIndex(function (n) {
+      return n.id === id;
+    });
+    if (idx < 0) return null;
+    notes[idx] = normalizeNote(Object.assign({}, notes[idx], patch, { updatedAt: Date.now() }));
+    saveNotes(notes);
+    return notes[idx];
+  }
+
+  function handleNoteAction(note) {
+    if (currentSection === 'trash') {
+      if (!confirm('Удалить навсегда «' + (note.title || 'Без заголовка') + '»?')) return;
+      saveNotes(
+        loadNotes().filter(function (n) {
+          return n.id !== note.id;
+        })
+      );
+      if (currentId === note.id) clearEditor(false);
+      renderNotesList();
+      showToast('Удалено навсегда');
+      return;
     }
+
+    if (!confirm('Переместить «' + (note.title || 'Без заголовка') + '» в корзину?')) return;
+    patchNote(note.id, { trashed: true, archived: false });
+    if (currentId === note.id) clearEditor(false);
+    renderNotesList();
+    showToast('В корзине');
   }
 
   function renderNotesList() {
-    const notes = loadNotes().sort(function (a, b) {
+    const all = loadNotes().sort(function (a, b) {
       return b.updatedAt - a.updatedAt;
     });
+    const notes = filterBySection(all, currentSection);
     notesCount.textContent = String(notes.length);
+    notesPanelTitle.textContent = SECTION_TITLES[currentSection] || 'Мои записи';
     notesList.innerHTML = '';
 
     if (!notes.length) {
       const empty = document.createElement('li');
       empty.className = 'notes-empty';
-      empty.textContent = 'Пока нет сохранённых записей';
+      empty.textContent =
+        currentSection === 'trash'
+          ? 'Корзина пуста'
+          : currentSection === 'archive'
+            ? 'Архив пуст'
+            : currentSection === 'loved'
+              ? 'Пока нет любимых'
+              : currentSection === 'tasks'
+                ? 'Пока нет задач'
+                : 'Пока нет сохранённых записей';
       notesList.appendChild(empty);
       return;
     }
@@ -173,9 +323,11 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'notes-item-btn';
+      const marks =
+        (note.favorite ? '♥ ' : '') + (note.isTask ? '✓ ' : '');
       btn.innerHTML =
         '<strong>' +
-        escapeHtml(note.title || 'Без заголовка') +
+        escapeHtml(marks + (note.title || 'Без заголовка')) +
         '</strong><span>' +
         formatDate(note.updatedAt) +
         '</span>';
@@ -186,25 +338,39 @@
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'notes-item-del';
-      del.title = 'Удалить';
-      del.setAttribute('aria-label', 'Удалить запись');
+      del.title = currentSection === 'trash' ? 'Удалить навсегда' : 'В корзину';
+      del.setAttribute('aria-label', del.title);
       del.textContent = '×';
       del.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (!confirm('Удалить запись «' + (note.title || 'Без заголовка') + '»?')) return;
-        const next = loadNotes().filter(function (n) {
-          return n.id !== note.id;
-        });
-        saveNotes(next);
-        if (currentId === note.id) clearEditor(false);
-        renderNotesList();
-        showToast('Запись удалена');
+        handleNoteAction(note);
       });
 
       li.appendChild(btn);
       li.appendChild(del);
       notesList.appendChild(li);
     });
+  }
+
+  function setSection(section) {
+    if (section === 'new') {
+      currentSection = 'home';
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.dataset.section === 'home');
+      });
+      clearEditor(false);
+      renderNotesList();
+      titleInput.focus();
+      showToast('Новый блокнот');
+      return;
+    }
+
+    currentSection = section;
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.section === section);
+    });
+    renderNotesList();
+    showToast(SECTION_TITLES[section] || 'Раздел');
   }
 
   function escapeHtml(str) {
@@ -226,18 +392,6 @@
     } catch {
       return '';
     }
-  }
-
-  function openNotesPanel() {
-    notesPanel.hidden = false;
-    myNotesBtn.setAttribute('aria-expanded', 'true');
-    myNotesBtn.classList.add('is-active');
-  }
-
-  function closeNotesPanel() {
-    notesPanel.hidden = true;
-    myNotesBtn.setAttribute('aria-expanded', 'false');
-    myNotesBtn.classList.remove('is-active');
   }
 
   /* ---------- Formatting ---------- */
@@ -620,18 +774,67 @@
     window.location.href = 'index.html';
   });
 
-  myNotesBtn.addEventListener('click', function () {
-    if (notesPanel.hidden) openNotesPanel();
-    else closeNotesPanel();
-  });
-
-  document.getElementById('closeNotesBtn').addEventListener('click', closeNotesPanel);
-
   document.getElementById('newNoteBtn').addEventListener('click', function () {
     clearEditor(false);
     renderNotesList();
     titleInput.focus();
     showToast('Новая запись');
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setSection(btn.dataset.section);
+    });
+  });
+
+  btnFavorite.addEventListener('click', function () {
+    if (currentId) {
+      const note = patchNote(currentId, { favorite: !getCurrentFlags().favorite });
+      if (note) {
+        draftFlags.favorite = note.favorite;
+        syncFlagButtons();
+        renderNotesList();
+        showToast(note.favorite ? 'В любимом' : 'Убрано из любимого');
+      }
+      return;
+    }
+    draftFlags.favorite = !draftFlags.favorite;
+    syncFlagButtons();
+    saveDraft();
+  });
+
+  btnTask.addEventListener('click', function () {
+    if (currentId) {
+      const note = patchNote(currentId, { isTask: !getCurrentFlags().isTask });
+      if (note) {
+        draftFlags.isTask = note.isTask;
+        syncFlagButtons();
+        renderNotesList();
+        showToast(note.isTask ? 'Отмечено как задача' : 'Снято с задач');
+      }
+      return;
+    }
+    draftFlags.isTask = !draftFlags.isTask;
+    syncFlagButtons();
+    saveDraft();
+  });
+
+  btnArchiveNote.addEventListener('click', function () {
+    if (!currentId) {
+      showToast('Сначала сохраните запись');
+      return;
+    }
+    const flags = getCurrentFlags();
+    if (flags.trashed) {
+      showToast('Сначала восстановите из корзины');
+      return;
+    }
+    const next = !flags.archived;
+    patchNote(currentId, { archived: next });
+    draftFlags.archived = next;
+    clearEditor(false);
+    renderNotesList();
+    showToast(next ? 'В архиве' : 'Из архива');
   });
 
   document.getElementById('btnBold').addEventListener('mousedown', function (e) {
@@ -708,14 +911,19 @@
 
     const notes = loadNotes();
     const now = Date.now();
-    const payload = {
+    const flags = getCurrentFlags();
+    const payload = normalizeNote({
       id: currentId || 'note_' + now + '_' + Math.random().toString(36).slice(2, 8),
       title: title || 'Без заголовка',
       html: html,
       fontSize: fontSize,
       updatedAt: now,
       createdAt: now,
-    };
+      favorite: flags.favorite,
+      isTask: flags.isTask || currentSection === 'tasks',
+      archived: currentSection === 'archive' ? true : flags.archived,
+      trashed: false,
+    });
 
     const idx = notes.findIndex(function (n) {
       return n.id === payload.id;
@@ -728,10 +936,16 @@
     }
 
     currentId = payload.id;
+    draftFlags = {
+      favorite: payload.favorite,
+      isTask: payload.isTask,
+      archived: payload.archived,
+      trashed: payload.trashed,
+    };
     saveNotes(notes);
     saveDraft();
+    syncFlagButtons();
     renderNotesList();
-    openNotesPanel();
     showToast('Запись сохранена');
   });
 
@@ -776,38 +990,24 @@
       applyFormat('redo');
       autoGrowEditor();
     }
-    if (e.key === 'Enter' && !listHandled) {
+    if (e.key === 'Enter' && !e.shiftKey && !listHandled) {
+      e.preventDefault();
+      insertEditorNewLine();
+      return;
+    }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
       requestAnimationFrame(function () {
         pruneTrailingEmptyBlocks();
         autoGrowEditor();
       });
     }
-    if (e.key === 'Backspace' || e.key === 'Delete') {
-      requestAnimationFrame(autoGrowEditor);
-    }
   });
 
-  editor.addEventListener('input', function (e) {
+  editor.addEventListener('input', function () {
     saveDraft();
     syncFormatButtons();
-    if (listMode) {
-      pruneTrailingEmptyBlocks();
-      return;
-    }
-    const t = e.inputType || '';
-    if (
-      t === 'insertParagraph' ||
-      t === 'insertLineBreak' ||
-      t === 'deleteContentBackward' ||
-      t === 'deleteContentForward' ||
-      t === 'deleteByCut' ||
-      t === 'historyUndo' ||
-      t === 'historyRedo' ||
-      t === 'insertFromPaste'
-    ) {
-      pruneTrailingEmptyBlocks();
-      autoGrowEditor();
-    }
+    syncEditorPlaceholder();
+    autoGrowEditor();
   });
   titleInput.addEventListener('input', saveDraft);
   window.addEventListener('resize', autoGrowEditor);
@@ -823,7 +1023,6 @@
   });
 
   /* ---------- Init ---------- */
-  // По умолчанию: закрытый лист = заголовок + 1 строка
   currentId = null;
   titleInput.value = '';
   editor.innerHTML = '';
@@ -840,14 +1039,32 @@
           .replace(/<[^>]+>/g, '')
           .trim()));
 
+  if (draft && draft.section && SECTION_TITLES[draft.section]) {
+    currentSection = draft.section;
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.classList.toggle('is-active', btn.dataset.section === currentSection);
+  });
+
   if (draftHasContent) {
     currentId = draft.id || null;
     titleInput.value = draft.title || '';
     editor.innerHTML = draft.html || '';
+    if (draft.flags) {
+      draftFlags = {
+        favorite: !!draft.flags.favorite,
+        isTask: !!draft.flags.isTask,
+        archived: !!draft.flags.archived,
+        trashed: !!draft.flags.trashed,
+      };
+    }
     setFontSize(draft.fontSize || DEFAULT_SIZE);
   } else {
     setFontSize(DEFAULT_SIZE);
   }
+  syncFlagButtons();
+  syncEditorPlaceholder();
   renderNotesList();
   autoGrowEditor();
 })();

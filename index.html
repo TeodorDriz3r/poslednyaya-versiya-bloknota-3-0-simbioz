@@ -3,35 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Личный блокнот</title>
+  <title>Блокнотик — личный блокнот</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <div class="galaxy" aria-hidden="true"></div>
-  <div class="nebula nebula--one" aria-hidden="true"></div>
-  <div class="nebula nebula--two" aria-hidden="true"></div>
-  <div class="nebula nebula--three" aria-hidden="true"></div>
+<body class="page-landing">
+  <div class="circles" aria-hidden="true">
+    <div class="circle circle--big"></div>
+    <div class="circle circle--medium"></div>
+    <div class="circle circle--small"></div>
+  </div>
+  <div class="frost" aria-hidden="true"></div>
 
   <header class="topbar">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <img src="img/logo-bulb.svg" alt="Блокнотик" width="36" height="36" />
-      </div>
+    <a class="brand brand--compact" href="index.html">
+      <img class="brand-lamp" src="img/lamp.png" alt="" width="42" height="42" />
       <span class="brand-name">Блокнотик</span>
-    </div>
-    <a class="btn" href="login.html">Вход</a>
+    </a>
+    <a class="btn btn-pill" href="login.html">Войти</a>
   </header>
 
-  <main class="hero">
-    <section class="hero-panel glass">
-      <h1 class="hero-title">
-        Записывайте свои задачи и планы с удобством в своем
-        <span>личном блокноте!</span>
-      </h1>
+  <main class="hero hero--split">
+    <section class="hero-copy">
+      <p class="hero-eyebrow">Не теряйте голову!</p>
+      <h1 class="hero-title">Создайте онлайн блокнот</h1>
+      <p class="hero-lead">Записывайте задачи и планы с удобством в своём личном пространстве.</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="register.html">Создать блокнот</a>
       </div>
     </section>
+    <div class="hero-art">
+      <img src="img/hero-girl.png" alt="Девочка пишет в блокноте" width="760" height="373" />
+    </div>
   </main>
 </body>
 </html>

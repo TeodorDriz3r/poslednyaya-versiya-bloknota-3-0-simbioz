@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Регистрация — Личный блокнот</title>
+  <title>Регистрация — Блокнотик</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <div class="galaxy" aria-hidden="true"></div>
-  <div class="nebula nebula--one" aria-hidden="true"></div>
-  <div class="nebula nebula--two" aria-hidden="true"></div>
-  <div class="nebula nebula--three" aria-hidden="true"></div>
+<body class="page-auth">
+  <div class="circles" aria-hidden="true">
+    <div class="circle circle--big"></div>
+    <div class="circle circle--medium"></div>
+    <div class="circle circle--small"></div>
+  </div>
+  <div class="frost" aria-hidden="true"></div>
 
   <main class="auth-page">
-    <div class="auth-brand">
-      <div class="logo" aria-hidden="true">
-        <img src="img/logo-bulb.svg" alt="Блокнотик" width="36" height="36" />
-      </div>
-    </div>
+    <a class="brand brand--compact auth-brand" href="index.html">
+      <img class="brand-lamp" src="img/lamp.png" alt="" width="48" height="48" />
+      <span class="brand-name">Блокнотик</span>
+    </a>
     <h1 class="auth-heading">Добро пожаловать в ваш личный блокнот!</h1>
 
-    <form class="auth-card glass" id="registerForm" autocomplete="on">
+    <form class="auth-card soft-card" id="registerForm" autocomplete="on">
       <h2>Регистрация</h2>
       <p class="subtitle">Создайте аккаунт и начните вести записи</p>
 
