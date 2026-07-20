@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рабочее пространство — Личный блокнот</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="galaxy" aria-hidden="true"></div>
+  <div class="nebula nebula--one" aria-hidden="true"></div>
+  <div class="nebula nebula--two" aria-hidden="true"></div>
+  <div class="nebula nebula--three" aria-hidden="true"></div>
+
+  <div class="workspace">
+    <header class="workspace-header glass">
+      <div class="header-left">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <img src="img/logo-bulb.svg" alt="Блокнотик" width="36" height="36" />
+          </div>
+          <div class="user-meta">
+            <strong id="userName">Пользователь</strong>
+            <span id="userEmail"></span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-notes" id="myNotesBtn" aria-expanded="false">
+          Мои записи
+          <span class="notes-count" id="notesCount">0</span>
+        </button>
+        <button type="button" class="help-btn" id="helpBtn" title="Как пользоваться" aria-label="Справка">?</button>
+      </div>
+      <button type="button" class="btn" id="logoutBtn">Выйти</button>
+    </header>
+
+    <div class="workspace-body">
+      <aside class="notes-panel glass" id="notesPanel" hidden>
+        <div class="notes-panel-head">
+          <h2>Мои записи</h2>
+          <button type="button" class="icon-btn" id="closeNotesBtn" title="Закрыть" aria-label="Закрыть">×</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" id="newNoteBtn">+ Новая запись</button>
+        <ul class="notes-list" id="notesList"></ul>
+      </aside>
+
+      <main class="workspace-main">
+        <div class="a4-wrap">
+          <div class="a4-sheet glass-sheet">
+            <div class="a4-toolbar">
+              <div class="format-group" role="toolbar" aria-label="Форматирование текста">
+                <button type="button" class="fmt-btn" id="btnBold" title="Жирный (Ctrl+B)">Ж</button>
+                <button type="button" class="fmt-btn" id="btnItalic" title="Курсив (Ctrl+I)">К</button>
+                <button type="button" class="fmt-btn" id="btnUnderline" title="Подчёркивание (Ctrl+U)">П</button>
+                <button type="button" class="fmt-btn" id="btnStrike" title="Зачёркивание">З</button>
+                <span class="fmt-sep" aria-hidden="true"></span>
+                <button type="button" class="fmt-btn" id="btnBullet" title="Маркированный список" aria-pressed="false">•</button>
+                <button type="button" class="fmt-btn fmt-btn-num" id="btnNumber" title="Нумерованный список" aria-pressed="false">1)</button>
+                <span class="fmt-sep" aria-hidden="true"></span>
+                <button type="button" class="fmt-btn" id="btnCenter" title="По центру">≡</button>
+                <button type="button" class="fmt-btn" id="btnUndo" title="Отменить (Ctrl+Z)">↶</button>
+                <button type="button" class="fmt-btn" id="btnRedo" title="Повторить (Ctrl+Y)">↷</button>
+              </div>
+
+              <div class="size-group">
+                <button type="button" class="fmt-btn" id="btnSizeDown" title="Меньше">A−</button>
+                <span class="size-label" id="sizeLabel">16</span>
+                <button type="button" class="fmt-btn" id="btnSizeUp" title="Больше">A+</button>
+              </div>
+
+              <button type="button" class="btn btn-clear" id="clearNote">Очистить</button>
+            </div>
+
+            <div class="a4-title-wrap">
+              <input
+                type="text"
+                id="noteTitle"
+                class="a4-title"
+                placeholder="Заголовок записи..."
+                maxlength="120"
+              />
+            </div>
+
+            <div class="a4-body">
+              <div
+                id="noteEditor"
+                class="a4-editor"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                data-placeholder="Начните писать здесь..."
+                spellcheck="true"
+              ></div>
+            </div>
+
+            <div class="a4-footer">
+              <button type="button" class="btn btn-primary btn-save" id="saveNoteBtn">Сохранить запись</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="helpModal" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle">Как пользоваться блокнотом</h2>
+        <button type="button" class="icon-btn" id="closeHelpBtn" title="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <ul class="help-list">
+          <li><strong>Заголовок:</strong> сверху листа введите название записи.</li>
+          <li><strong>Ж / К / П / З:</strong> жирный, курсив, подчёркивание, зачёркивание.</li>
+          <li><strong>• / 1):</strong> списки; Enter — следующий пункт; ещё раз кнопку — выключить режим.</li>
+          <li><strong>≡ / ↶ / ↷:</strong> по центру, отменить, повторить.</li>
+          <li><strong>A− / A+:</strong> размер шрифта.</li>
+          <li><strong>Лист:</strong> растёт вниз только по реальному Enter, без лишних пустых строк.</li>
+          <li><strong>Сохранить / Мои записи:</strong> сохранение и список заметок.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="helpOkBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/workspace.js"></script>
+</body>
+</html>
