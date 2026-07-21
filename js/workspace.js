@@ -134,6 +134,37 @@
     }, 2200);
   }
 
+  const confirmModal = document.getElementById('confirmModal');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const confirmOkBtn = document.getElementById('confirmOkBtn');
+  const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+  const confirmCloseBtn = document.getElementById('confirmCloseBtn');
+  let confirmResolver = null;
+
+  function closeConfirm(result) {
+    if (confirmModal.hidden) return;
+    confirmModal.hidden = true;
+    const resolve = confirmResolver;
+    confirmResolver = null;
+    if (resolve) resolve(!!result);
+  }
+
+  function showConfirm(options) {
+    const opts = options || {};
+    return new Promise(function (resolve) {
+      if (confirmResolver) closeConfirm(false);
+      confirmResolver = resolve;
+      confirmTitle.textContent = opts.title || 'Подтверждение';
+      confirmMessage.textContent = opts.message || '';
+      confirmOkBtn.textContent = opts.okText || 'ОК';
+      confirmCancelBtn.textContent = opts.cancelText || 'Отмена';
+      confirmOkBtn.classList.toggle('btn-danger', opts.danger !== false);
+      confirmModal.hidden = false;
+      confirmOkBtn.focus();
+    });
+  }
+
   function setFontSize(size) {
     fontSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, size));
     editor.style.fontSize = fontSize + 'px';
@@ -270,24 +301,42 @@
   }
 
   function handleNoteAction(note) {
+    const title = note.title || 'Без заголовка';
+
     if (currentSection === 'trash') {
-      if (!confirm('Удалить навсегда «' + (note.title || 'Без заголовка') + '»?')) return;
-      saveNotes(
-        loadNotes().filter(function (n) {
-          return n.id !== note.id;
-        })
-      );
-      if (currentId === note.id) clearEditor(false);
-      renderNotesList();
-      showToast('Удалено навсегда');
+      showConfirm({
+        title: 'Удалить навсегда',
+        message: 'Удалить навсегда «' + title + '»? Это действие нельзя отменить.',
+        okText: 'Удалить навсегда',
+        cancelText: 'Отмена',
+        danger: true,
+      }).then(function (ok) {
+        if (!ok) return;
+        saveNotes(
+          loadNotes().filter(function (n) {
+            return n.id !== note.id;
+          })
+        );
+        if (currentId === note.id) clearEditor(false);
+        renderNotesList();
+        showToast('Удалено навсегда');
+      });
       return;
     }
 
-    if (!confirm('Переместить «' + (note.title || 'Без заголовка') + '» в корзину?')) return;
-    patchNote(note.id, { trashed: true, archived: false });
-    if (currentId === note.id) clearEditor(false);
-    renderNotesList();
-    showToast('В корзине');
+    showConfirm({
+      title: 'В корзину',
+      message: 'Переместить «' + title + '» в корзину?',
+      okText: 'В корзину',
+      cancelText: 'Отмена',
+      danger: true,
+    }).then(function (ok) {
+      if (!ok) return;
+      patchNote(note.id, { trashed: true, archived: false });
+      if (currentId === note.id) clearEditor(false);
+      renderNotesList();
+      showToast('В корзине');
+    });
   }
 
   function renderNotesList() {
@@ -338,8 +387,8 @@
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'notes-item-del';
-      del.title = currentSection === 'trash' ? 'Удалить навсегда' : 'В корзину';
-      del.setAttribute('aria-label', del.title);
+      del.setAttribute('data-tooltip', currentSection === 'trash' ? 'Удалить навсегда' : 'В корзину');
+      del.setAttribute('aria-label', currentSection === 'trash' ? 'Удалить навсегда' : 'В корзину');
       del.textContent = '×';
       del.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -894,9 +943,17 @@
   });
 
   document.getElementById('clearNote').addEventListener('click', function () {
-    if (!confirm('Очистить текущий лист?')) return;
-    clearEditor(!!currentId);
-    showToast('Лист очищен');
+    showConfirm({
+      title: 'Очистить лист',
+      message: 'Очистить текущий лист?',
+      okText: 'Очистить',
+      cancelText: 'Отмена',
+      danger: true,
+    }).then(function (ok) {
+      if (!ok) return;
+      clearEditor(!!currentId);
+      showToast('Лист очищен');
+    });
   });
 
   document.getElementById('saveNoteBtn').addEventListener('click', function () {
@@ -1018,7 +1075,25 @@
   helpModal.addEventListener('click', function (e) {
     if (e.target === helpModal) closeHelp();
   });
+
+  confirmOkBtn.addEventListener('click', function () {
+    closeConfirm(true);
+  });
+  confirmCancelBtn.addEventListener('click', function () {
+    closeConfirm(false);
+  });
+  confirmCloseBtn.addEventListener('click', function () {
+    closeConfirm(false);
+  });
+  confirmModal.addEventListener('click', function (e) {
+    if (e.target === confirmModal) closeConfirm(false);
+  });
+
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !confirmModal.hidden) {
+      closeConfirm(false);
+      return;
+    }
     if (e.key === 'Escape' && !helpModal.hidden) closeHelp();
   });
 

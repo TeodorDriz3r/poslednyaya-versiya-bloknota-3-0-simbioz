@@ -4,52 +4,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Рабочее пространство — Блокнотик</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('bloknotik_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="page-workspace">
   <div class="workspace">
     <header class="workspace-header soft-card">
       <div class="header-left">
-        <a class="brand brand--compact" href="index.html" title="На главную">
+        <a class="brand brand--compact" href="index.html" data-tooltip="На главную">
           <img class="brand-lamp" src="img/lamp.png" alt="" width="36" height="36" />
           <span class="brand-name">Блокнотик</span>
         </a>
-        <button type="button" class="help-btn" id="helpBtn" title="Как пользоваться" aria-label="Справка">?</button>
+        <button type="button" class="help-btn" id="helpBtn" data-tooltip="Как пользоваться" aria-label="Справка">?</button>
+        <button
+          type="button"
+          class="theme-btn"
+          data-theme-toggle
+          data-tooltip="Тёмная тема"
+          aria-label="Включить тёмную тему"
+          aria-pressed="false"
+        >
+          <span class="theme-icon icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12.1 2.1a1 1 0 0 1 .9 1.5A8.2 8.2 0 1 0 20.4 14a1 1 0 0 1 1.5.9A10.2 10.2 0 1 1 12.1 2.1z"/></svg>
+          </span>
+          <span class="theme-icon icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0-5a1 1 0 0 1 1 1v1.2a1 1 0 1 1-2 0V3.5a1 1 0 0 1 1-1zm0 16.8a1 1 0 0 1 1 1V22a1 1 0 1 1-2 0v-1.7a1 1 0 0 1 1-1zM3.5 11a1 1 0 0 1 1-1H5.7a1 1 0 1 1 0 2H4.5a1 1 0 0 1-1-1zm14.8 0a1 1 0 0 1 1-1H21a1 1 0 1 1 0 2h-1.7a1 1 0 0 1-1-1zM5.6 5.6a1 1 0 0 1 1.4 0l.9.9a1 1 0 1 1-1.4 1.4l-.9-.9a1 1 0 0 1 0-1.4zm10.5 10.5a1 1 0 0 1 1.4 0l.9.9a1 1 0 1 1-1.4 1.4l-.9-.9a1 1 0 0 1 0-1.4zM18.4 5.6a1 1 0 0 1 0 1.4l-.9.9a1 1 0 1 1-1.4-1.4l.9-.9a1 1 0 0 1 1.4 0zM7.9 16.1a1 1 0 0 1 0 1.4l-.9.9a1 1 0 1 1-1.4-1.4l.9-.9a1 1 0 0 1 1.4 0z"/></svg>
+          </span>
+        </button>
       </div>
       <button type="button" class="btn btn-pill" id="logoutBtn">Выйти</button>
     </header>
 
     <div class="workspace-body">
       <nav class="sidenav" id="sideNav" aria-label="Разделы блокнота">
-        <button type="button" class="nav-btn is-active" data-section="home" title="Дом" aria-label="Дом">
+        <button type="button" class="nav-btn is-active" data-section="home" aria-label="Дом">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3.2 3.5 10.4V21h6.2v-6.1h4.6V21h6.2V10.4L12 3.2z"/></svg>
           </span>
           <span class="nav-label">Дом</span>
         </button>
-        <button type="button" class="nav-btn" data-section="new" title="Новый блокнот" aria-label="Новый блокнот">
+        <button type="button" class="nav-btn" data-section="new" aria-label="Новый блокнот">
           <span class="nav-icon nav-icon--plus" aria-hidden="true">+</span>
           <span class="nav-label">Новый</span>
         </button>
-        <button type="button" class="nav-btn nav-btn--accent" data-section="loved" title="Любимое" aria-label="Любимое">
+        <button type="button" class="nav-btn nav-btn--accent" data-section="loved" aria-label="Любимое">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 6 4 4 6.5 4c1.74 0 3.41 1.01 4.22 2.53C11.09 5.01 12.76 4 14.5 4 17 4 19 6 19 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           </span>
           <span class="nav-label">Любимое</span>
         </button>
-        <button type="button" class="nav-btn nav-btn--accent" data-section="tasks" title="Задачи" aria-label="Задачи">
+        <button type="button" class="nav-btn nav-btn--accent" data-section="tasks" aria-label="Задачи">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
           </span>
           <span class="nav-label">Задачи</span>
         </button>
-        <button type="button" class="nav-btn" data-section="archive" title="Архив" aria-label="Архив">
+        <button type="button" class="nav-btn" data-section="archive" aria-label="Архив">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h18v4H3V3zm2 6h14v12H5V9zm4 2v2h6v-2H9z"/></svg>
           </span>
           <span class="nav-label">Архив</span>
         </button>
-        <button type="button" class="nav-btn" data-section="trash" title="Корзина" aria-label="Корзина">
+        <button type="button" class="nav-btn" data-section="trash" aria-label="Корзина">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 7h16v2H4V7z"/></svg>
           </span>
@@ -60,25 +84,34 @@
       <main class="workspace-main">
         <div class="a4-wrap">
           <div class="a4-sheet soft-sheet">
-            <div class="a4-toolbar">
-              <div class="format-group" role="toolbar" aria-label="Форматирование текста">
-                <button type="button" class="fmt-btn" id="btnBold" title="Жирный (Ctrl+B)">Ж</button>
-                <button type="button" class="fmt-btn" id="btnItalic" title="Курсив (Ctrl+I)">К</button>
-                <button type="button" class="fmt-btn" id="btnUnderline" title="Подчёркивание (Ctrl+U)">П</button>
-                <button type="button" class="fmt-btn" id="btnStrike" title="Зачёркивание">З</button>
-                <span class="fmt-sep" aria-hidden="true"></span>
-                <button type="button" class="fmt-btn" id="btnBullet" title="Маркированный список" aria-pressed="false">•</button>
-                <button type="button" class="fmt-btn fmt-btn-num" id="btnNumber" title="Нумерованный список" aria-pressed="false">1)</button>
-                <span class="fmt-sep" aria-hidden="true"></span>
-                <button type="button" class="fmt-btn" id="btnCenter" title="По центру">≡</button>
-                <button type="button" class="fmt-btn" id="btnUndo" title="Отменить (Ctrl+Z)">↶</button>
-                <button type="button" class="fmt-btn" id="btnRedo" title="Повторить (Ctrl+Y)">↷</button>
-              </div>
-
-              <div class="sheet-tools">
+            <div class="a4-toolbar" role="toolbar" aria-label="Панель инструментов">
+              <div class="toolbar-zone toolbar-zone--left" aria-label="Метки записи">
                 <button type="button" class="fmt-btn" id="btnFavorite" title="В любимое" aria-pressed="false">♥</button>
                 <button type="button" class="fmt-btn" id="btnTask" title="Как задачу" aria-pressed="false">✓</button>
                 <button type="button" class="fmt-btn" id="btnArchiveNote" title="В архив">⧉</button>
+              </div>
+
+              <div class="toolbar-zone toolbar-zone--center" aria-label="Форматирование текста">
+                <div class="format-cluster">
+                  <button type="button" class="fmt-btn" id="btnBold" title="Жирный (Ctrl+B)">Ж</button>
+                  <button type="button" class="fmt-btn" id="btnItalic" title="Курсив (Ctrl+I)">К</button>
+                  <button type="button" class="fmt-btn" id="btnUnderline" title="Подчёркивание (Ctrl+U)">П</button>
+                  <button type="button" class="fmt-btn" id="btnStrike" title="Зачёркивание">З</button>
+                </div>
+                <span class="fmt-sep" aria-hidden="true"></span>
+                <div class="format-cluster">
+                  <button type="button" class="fmt-btn" id="btnBullet" title="Маркированный список" aria-pressed="false">•</button>
+                  <button type="button" class="fmt-btn fmt-btn-num" id="btnNumber" title="Нумерованный список" aria-pressed="false">1)</button>
+                  <button type="button" class="fmt-btn" id="btnCenter" title="По центру">≡</button>
+                </div>
+                <span class="fmt-sep" aria-hidden="true"></span>
+                <div class="format-cluster">
+                  <button type="button" class="fmt-btn" id="btnUndo" title="Отменить (Ctrl+Z)">↶</button>
+                  <button type="button" class="fmt-btn" id="btnRedo" title="Повторить (Ctrl+Y)">↷</button>
+                </div>
+              </div>
+
+              <div class="toolbar-zone toolbar-zone--right" aria-label="Размер и очистка">
                 <div class="size-group">
                   <button type="button" class="fmt-btn" id="btnSizeDown" title="Меньше">A−</button>
                   <span class="size-label" id="sizeLabel">16</span>
@@ -132,15 +165,32 @@
     <div class="modal-card soft-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <div class="modal-head">
         <h2 id="helpTitle">Как пользоваться блокнотом</h2>
-        <button type="button" class="icon-btn" id="closeHelpBtn" title="Закрыть" aria-label="Закрыть">×</button>
+        <button type="button" class="icon-btn" id="closeHelpBtn" data-tooltip="Закрыть" aria-label="Закрыть">×</button>
       </div>
       <div class="modal-body">
         <ul class="help-list">
-          <li><strong>Левая панель:</strong> Дом, Новый, Любимое, Задачи, Архив, Корзина.</li>
-          <li><strong>♥ / ✓ / ⧉:</strong> любимое, задача, архив для текущей записи.</li>
-          <li><strong>Ж / К / П / З:</strong> жирный, курсив, подчёркивание, зачёркивание.</li>
-          <li><strong>• / 1):</strong> списки; Enter — следующий пункт.</li>
-          <li><strong>Сохранить:</strong> запись появляется в поле «Мои записи» под листом.</li>
+          <li><strong>Дом</strong> — все обычные записи.</li>
+          <li><strong>Новый</strong> — чистый лист для новой записи.</li>
+          <li><strong>Любимое</strong> — записи, отмеченные ♥.</li>
+          <li><strong>Задачи</strong> — записи, отмеченные ✓.</li>
+          <li><strong>Архив</strong> — спрятанные записи (кнопка ⧉).</li>
+          <li><strong>Корзина</strong> — удалённые записи; отсюда можно стереть навсегда.</li>
+          <li><strong>♥</strong> — добавить запись в любимое.</li>
+          <li><strong>✓</strong> — отметить запись как задачу.</li>
+          <li><strong>⧉</strong> — отправить сохранённую запись в архив.</li>
+          <li><strong>Ж / К / П / З</strong> — жирный, курсив, подчёркивание, зачёркивание.</li>
+          <li><strong>• / 1)</strong> — маркированный и нумерованный список; Enter — следующий пункт.</li>
+          <li><strong>≡</strong> — выровнять текст по центру.</li>
+          <li><strong>↶ / ↷</strong> — отменить и повторить действие.</li>
+          <li><strong>A− / A+</strong> — уменьшить или увеличить размер шрифта.</li>
+          <li><strong>Очистить</strong> — стереть текст на текущем листе.</li>
+          <li><strong>Сохранить запись</strong> — сохранить в список «Мои записи» под листом.</li>
+          <li><strong>+ Новая запись</strong> — начать новую заметку.</li>
+          <li><strong>×</strong> у записи — в корзину (в корзине — удалить навсегда).</li>
+          <li><strong>?</strong> — справка по функциям.</li>
+          <li><strong>Тема</strong> — переключение светлой и тёмной темы.</li>
+          <li><strong>Выйти</strong> — завершить сеанс.</li>
+          <li><strong>Горячие клавиши:</strong> Ctrl+B / I / U — Ж / К / П; Ctrl+Z / Y — отмена / повтор.</li>
         </ul>
       </div>
       <div class="modal-foot">
@@ -149,9 +199,27 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal-card modal-card--confirm soft-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">Подтверждение</h2>
+        <button type="button" class="icon-btn" id="confirmCloseBtn" data-tooltip="Закрыть" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirmMessage"></p>
+      </div>
+      <div class="modal-foot modal-foot--split">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-primary btn-danger" id="confirmOkBtn">Удалить</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
 
+  <script src="js/theme.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/tooltip.js"></script>
   <script src="js/workspace.js"></script>
 </body>
 </html>
